@@ -14,6 +14,15 @@ SUDOKU is a foundation model for cell-resolved spatial transcriptomics. Its toke
 
 This repository is **inference and evaluation only**. It does not contain training or fine-tuning code, optimizer state, model weights, study datasets, or benchmark splits. The released pair uses the architecture and tokenizer settings in the manuscript. The exported spatial checkpoint corrects a legacy second-codebook buffer using the matching tokenizer's second codebook; its learned backbone and prediction heads are unchanged.
 
+## Model Architecture
+
+[![SUDOKU architecture: a two-level expression tokenizer feeds a coordinate-aware Transformer for representation and masked-cell generation](docs/assets/sudoku-architecture.png)](docs/assets/sudoku-architecture.png)
+
+1. **Expression tokenization (top left).** The expression encoder maps each cell's gene counts to a continuous embedding. Two-level vector quantization describes its state with a coarse code and a residual code. The reconstruction decoder in the diagram is used to train the tokenizer, not in the released inference workflow.
+2. **Spatial backbone (left).** A denoising Transformer takes the continuous embeddings of visible cells and uses 2D rotary position embeddings (2D-RoPE) to incorporate their spatial coordinates. For masked cells, the expression embedding is replaced by a learned mask token while the coordinate is kept. The two prediction heads estimate the coarse and residual codes. Random mask rates and cross-entropy loss in the figure describe pretraining only.
+3. **Representation (top right, `t = 0`).** With all inputs visible, the backbone returns contextual cell embeddings. Pooling embeddings within a neighborhood gives a niche embedding for downstream tasks such as clustering and cross-section retrieval.
+4. **Generation (bottom right, `t > 0`).** Inference iteratively fills masked positions, committing the most confident code pairs first and using them as context for later steps. The release predicts states at **supplied coordinates**; it does not generate new coordinates or provide the clone-conditioned workflow illustrated in the figure.
+
 ## Key Benchmark Results
 
 Scores are from the manuscript benchmarks, not measurements from this release. The tables distinguish zero-shot and fine-tuned settings. Task-specific fine-tuned checkpoints and the complete evaluation inputs are not included.
