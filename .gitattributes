@@ -1,0 +1,2 @@
+# Preserve exact bytes used by the gene map integrity check across platforms.
+src/sudoku_st/assets/gene_map.csv -text

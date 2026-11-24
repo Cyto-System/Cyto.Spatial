@@ -1,0 +1,15 @@
+{
+  "files": {
+    "tokenizer.safetensors": {
+      "sha256": "55af46175361e1b90bd91323d280cb9cab6611d89874157cc52ede4992ca6edc",
+      "bytes": 33504000
+    },
+    "spatial_model.safetensors": {
+      "sha256": "222bc1f071881fd1b2cdfddbc50b7022139401dea56a01549b6e0f26eec0d223",
+      "bytes": 42895352
+    }
+  },
+  "gene_map_sha256": "6cb721aed61c9855ae279bbb2db91fdfb171379e38fccea47a0e26197e54b65b",
+  "gene_slots": 15903,
+  "legacy_second_codebook_corrected": true
+}
