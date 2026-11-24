@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="26" viewBox="0 0 540 26" role="img" aria-label="Python 3.10+, inference and evaluation, human and mouse">
+  <rect x="0" y="1" width="125" height="24" rx="4" fill="#f4c430"/>
+  <path d="M4 1h66v24h-66a4 4 0 0 1 -4 -4v-16a4 4 0 0 1 4 -4" fill="#34373b"/>
+  <g text-anchor="middle" font-family="Verdana, sans-serif" font-size="11">
+    <text x="35" y="17" fill="#fff">Python</text>
+    <text x="97.5" y="17" fill="#242424">3.10+</text>
+  </g>
+  <rect x="133" y="1" width="216" height="24" rx="4" fill="#f4c430"/>
+  <path d="M137 1h70v24h-70a4 4 0 0 1 -4 -4v-16a4 4 0 0 1 4 -4" fill="#34373b"/>
+  <g text-anchor="middle" font-family="Verdana, sans-serif" font-size="11">
+    <text x="170" y="17" fill="#fff">Release</text>
+    <text x="278" y="17" fill="#242424">Inference &amp; evaluation</text>
+  </g>
+  <rect x="357" y="1" width="183" height="24" rx="4" fill="#f4c430"/>
+  <path d="M361 1h66v24h-66a4 4 0 0 1 -4 -4v-16a4 4 0 0 1 4 -4" fill="#34373b"/>
+  <g text-anchor="middle" font-family="Verdana, sans-serif" font-size="11">
+    <text x="392" y="17" fill="#fff">Species</text>
+    <text x="483.5" y="17" fill="#242424">Human / Mouse</text>
+  </g>
+</svg>
