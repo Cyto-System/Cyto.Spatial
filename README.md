@@ -12,33 +12,33 @@
 
 Cyto.Spatial (SUDOKU) uses gene counts and spatial coordinates to describe how cells are organized in human and mouse tissue. With all cells visible, it produces cell and neighborhood embeddings for clustering and cross-section retrieval. When some cells are masked, it predicts their states at **known locations** from nearby visible cells.
 
-This repository is **inference and evaluation only**. It does not contain training or fine-tuning code, optimizer state, model weights, study datasets, or benchmark splits. The released pair uses the architecture and tokenizer settings in the manuscript. The exported spatial checkpoint corrects a legacy second-codebook buffer using the matching tokenizer's second codebook; its learned backbone and prediction heads are unchanged.
-
 ## Model Architecture
 
 [![SUDOKU architecture: a two-level expression tokenizer feeds a coordinate-aware Transformer for representation and masked-cell generation](docs/assets/sudoku-architecture.png)](docs/assets/sudoku-architecture.png)
 
-1. **Expression tokenization (top left).** The expression encoder maps each cell's gene counts to a continuous embedding. Two-level vector quantization describes its state with a coarse code and a residual code. The reconstruction decoder in the diagram is used to train the tokenizer, not in the released inference workflow.
-2. **Spatial backbone (left).** A denoising Transformer takes the continuous embeddings of visible cells and uses 2D rotary position embeddings (2D-RoPE) to incorporate their spatial coordinates. For masked cells, the expression embedding is replaced by a learned mask token while the coordinate is kept. The two prediction heads estimate the coarse and residual codes. Random mask rates and cross-entropy loss in the figure describe pretraining only.
+1. **Expression tokenization (top left).** The expression encoder maps each cell's gene counts to a continuous embedding. Two-level vector quantization describes its state with a coarse code and a residual code. The reconstruction decoder in the diagram is used to train the tokenizer.
+2. **Spatial backbone (left).** A denoising Transformer takes the continuous embeddings of visible cells and uses 2D rotary position embeddings (2D-RoPE) to incorporate their spatial coordinates. For masked cells, the expression embedding is replaced by a learned mask token while the coordinate is kept. The two prediction heads estimate the coarse and residual codes.
 3. **Representation (top right, `t = 0`).** With all inputs visible, the backbone returns contextual cell embeddings. Pooling embeddings within a neighborhood gives a niche embedding for downstream tasks such as clustering and cross-section retrieval.
-4. **Generation (bottom right, `t > 0`).** Inference iteratively fills masked positions, committing the most confident code pairs first and using them as context for later steps. The release predicts states at **supplied coordinates**; it does not generate new coordinates or provide the clone-conditioned workflow illustrated in the figure.
+4. **Generation (bottom right, `t > 0`).** Inference iteratively fills masked positions, committing the most confident code pairs first and using them as context for later steps.
 
 ## Key Benchmark Results
 
 These scores come from the manuscript. Bold compares the two zero-shot columns only. The task-specific fine-tuned weights and full benchmark inputs are not included in this release.
 
-| Task / metric | SUDOKU zero-shot | Best zero-shot baseline | SUDOKU fine-tuned |
-| --- | ---: | ---: | ---: |
-| HESTA niche retrieval: mean AUPRC over 8 organs | **0.486** | 0.303 (scGPT-spatial) | 0.496 |
-| DLPFC niche retrieval: mean Pearson r over 7 junction classes | **0.490** | 0.223 (TERRA) | 0.687 |
-| Mouse-brain multi-scale clustering: mean ARI over 3 levels | **0.408** | 0.255 (scGPT-spatial) | 0.452 |
-| Masked generation: cell-type accuracy over all 972 questions | 0.355 | **0.385** (distance-weighted 300-NN) | 0.401 |
+| Category | Task / metric | SUDOKU zero-shot | Best zero-shot baseline | SUDOKU fine-tuned |
+| --- | --- | ---: | ---: | ---: |
+| Representation | **Niche retrieval**<br>HESTA: mean AUPRC over 8 organs<br>DLPFC: mean Pearson r over 7 junction classes | HESTA: **0.486**<br>DLPFC: **0.490** | HESTA: 0.303 (scGPT-spatial)<br>DLPFC: 0.223 (TERRA) | HESTA: 0.496<br>DLPFC: 0.687 |
+| Representation | **Multi-scale clustering**<br>Mouse brain: mean ARI over 3 levels | **0.408** | 0.255 (scGPT-spatial) | 0.452 |
+| Generation | **Masked cell-state prediction**<br>Cell-type accuracy over all 972 questions | 0.355 | **0.385** (distance-weighted 300-NN) | 0.401 |
+| Generation | **SPAC-seq immune recruitment**<br>Mean Spearman correlation over 3 sections ↑<br>Median normalized clone rank error ↓ | — | — | Spearman: 0.77<br>Rank error: 0.12 |
+
+“—” means no zero-shot result is reported for SPAC-seq in the manuscript. Its comparison methods are GeST (Spearman 0.49; rank error 0.20) and expression interpolation (0.11; 0.28), shown in the figure below.
 
 ### Representation: cross-section niche retrieval
 
 [![HESTA heart and DLPFC cortical junction retrieval: reference maps, SUDOKU and CellPLM similarity maps, and per-example metrics](docs/assets/niche-retrieval-benchmark.png)](docs/assets/niche-retrieval-benchmark.png)
 
-**Retrieval examples.** (a) A HESTA heart neighborhood is used to find the corresponding region in another section (AUPRC: 0.99 for SUDOKU, 0.61 for CellPLM). (b) For a DLPFC L4/L5 junction, the similarity map is compared with a reference derived from layer labels (Pearson r: 0.87 and 0.24). These are individual examples, not benchmark averages.
+**Retrieval examples.** (a) A HESTA heart neighborhood is used to find the corresponding region in another section (AUPRC: 0.99 for SUDOKU, 0.61 for CellPLM). (b) For a DLPFC L4/L5 junction, the similarity map is compared with a reference derived from layer labels (Pearson r: 0.87 and 0.24).
 
 ### Generation: masked cell-state prediction
 
@@ -50,7 +50,7 @@ These scores come from the manuscript. Bold compares the two zero-shot columns o
 
 [![SPAC-seq comparison of immune recruitment correlations, clone rank errors, and observed versus generated cells around a tumor clone](docs/assets/spacseq-generation-benchmark.png)](docs/assets/spacseq-generation-benchmark.png)
 
-**Measured and generated cell distributions.** (a) Spearman correlation between predicted and measured immune-cell fractions across clones. (b) Normalized clone rank error (lower is better). (c) In the example shown, immune cells make up 65% of the measured cells in the band around the clone, versus 63% in SUDOKU’s output and 10% in GeST’s. The SPAC-seq workflow is not included in this release.
+**Measured and generated cell distributions.** (a) Spearman correlation between predicted and measured immune-cell fractions across clones. (b) Normalized clone rank error (lower is better). (c) In the example shown, immune cells make up 65% of the measured cells in the band around the clone, versus 63% in SUDOKU’s output and 10% in GeST’s.
 
 ## Pretrained weights and quick start
 
@@ -61,7 +61,7 @@ python -m pip install '.[leiden]'
 sudoku-st --help
 ```
 
-The weight repository is listed in the GitHub **About** sidebar. It is private: to use the Hub-loading examples, sign in locally with `hf auth login` using a read-capable token for an account that has access. Do not put the token in a command, notebook, or repository. The two inference weight files are:
+The weight repository is listed in the GitHub **About** sidebar. The two inference weight files are:
 
 - `tokenizer.safetensors`: the expression encoder, its inference normalization statistics, and the two VQ codebooks.
 - `spatial_model.safetensors`: the spatial backbone, mask embedding, and the two prediction heads.
@@ -139,7 +139,7 @@ sudoku-st embed --hf-repo pangjunjie/SUDOKU --input target_section.h5ad --specie
 sudoku-st retrieve --query-embeddings query.npz --query-cells query_cells.csv --candidate-embeddings candidates.npz --out retrieval.csv
 ```
 
-`query_cells.csv` has a `cell_id` column listing the cells in one niche of interest. Their embeddings are averaged to make one query vector; candidates are ranked by cosine similarity. Use 150 µm for a HESTA-style readout or 318 µm for a DLPFC-style readout. To score a query, pass `--truth truth.csv --metric ap` for binary labels, or `--metric pearson` for continuous labels such as precomputed graph-kernel matching scores. The truth CSV has `cell_id,score` columns. Benchmark query manifests, cross-section splits, external graph-kernel scores, and paper-level aggregation are not included.
+`query_cells.csv` has a `cell_id` column listing the cells in one niche of interest. Their embeddings are averaged to make one query vector; candidates are ranked by cosine similarity. Use 150 µm for a HESTA-style readout or 318 µm for a DLPFC-style readout. To score a query, pass `--truth truth.csv --metric ap` for binary labels, or `--metric pearson` for continuous labels such as precomputed graph-kernel matching scores. The truth CSV has `cell_id,score` columns.
 
 ## Repository structure
 
