@@ -40,6 +40,10 @@ Bold compares only the two zero-shot columns. On generation, zero-shot SUDOKU tr
 
 ### Representation: cross-section niche retrieval
 
+[![HESTA heart and DLPFC cortical junction retrieval: reference maps, SUDOKU and CellPLM similarity maps, and per-example metrics](docs/assets/niche-retrieval-benchmark.png)](docs/assets/niche-retrieval-benchmark.png)
+
+**Cross-section niche retrieval examples.** (a) A HESTA heart niche is queried against another section; the precision–recall curves compare how well each method retrieves the annotated heart region. SUDOKU scores 0.99 AUPRC versus 0.61 for CellPLM. (b) For a DLPFC L4/L5 junction query, similarity is compared with a reference matching score derived from layer labels; Pearson r is 0.87 versus 0.24. These are individual examples, not the benchmark averages in the tables.
+
 HESTA reports AUPRC by organ and DLPFC reports Pearson correlation by cortical junction type; WM denotes white matter. SUDOKU is task-fine-tuned in both tables. Bold marks the best in each column, including ties.
 
 **HESTA — AUPRC ↑**
@@ -91,6 +95,10 @@ ARI and NMI are medians over six MERFISH sections at each annotation scale. The 
 
 ### Generation: masked cell-state prediction
 
+[![Four mask geometries at 40 percent masking across easy, medium and hard brain windows](docs/assets/masked-generation-benchmark.png)](docs/assets/masked-generation-benchmark.png)
+
+**How to read the generation benchmark (input examples, not predictions).** Columns show four mask geometries at 40% masking; rows show easy, medium, and hard 500-cell windows. Gray dots are visible inputs. Colored dots mark masked targets and show their reference cell types; those types are not given to the model. The tables report prediction accuracy on masked targets.
+
 The benchmark contains 972 questions from 31 sections, with 500 cells per window. The metric is cell-type accuracy on masked cells, not gene-expression reconstruction. Both tables compare fine-tuned SUDOKU with GeST and the spatial nearest-neighbor baselines in the manuscript’s main table.
 
 **By tissue group**
@@ -122,6 +130,10 @@ The benchmark contains 972 questions from 31 sections, with 500 cells per window
 | Multiple blocks | Hard | 0.199 | 0.246 | 0.252 | **0.278** |
 
 ### Additional benchmark: SPAC-seq immune recruitment
+
+[![SPAC-seq comparison of immune recruitment correlations, clone rank errors, and observed versus generated cells around a tumor clone](docs/assets/spacseq-generation-benchmark.png)](docs/assets/spacseq-generation-benchmark.png)
+
+**SPAC-seq generation results.** (a) Spearman correlation between predicted and measured immune-cell fractions across clones; each dot is a section. (b) Normalized clone rank error; lower is better. (c) In one example, the observed immune-cell fraction in the 50 µm band around the clone is 65%, versus 63% from SUDOKU and 10% from GeST. The spatial panels compare observed and generated cell types at the same locations. This is a manuscript benchmark, not a runnable workflow in this release.
 
 Spearman correlation is averaged over three sections. The workflow and task-specific weights for this benchmark are not part of the release.
 
