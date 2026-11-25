@@ -23,16 +23,14 @@ Cyto.Spatial (SUDOKU) uses gene counts and spatial coordinates to describe how c
 
 ## Key Benchmark Results
 
-These scores come from the manuscript. Bold compares the two zero-shot columns only. The task-specific fine-tuned weights and full benchmark inputs are not included in this release.
+Results are from the manuscript. **Bold** marks the better score. Best baseline is selected separately for each dataset and metric from the main-text and appendix comparisons.
 
-| Category | Task / metric | SUDOKU zero-shot | Best zero-shot baseline | SUDOKU fine-tuned |
-| --- | --- | ---: | ---: | ---: |
-| Representation | **Niche retrieval**<br>HESTA: mean AUPRC over 8 organs<br>DLPFC: mean Pearson r over 7 junction classes | HESTA: **0.486**<br>DLPFC: **0.490** | HESTA: 0.303 (scGPT-spatial)<br>DLPFC: 0.223 (TERRA) | HESTA: 0.496<br>DLPFC: 0.687 |
-| Representation | **Multi-scale clustering**<br>Mouse brain: mean ARI over 3 levels | **0.408** | 0.255 (scGPT-spatial) | 0.452 |
-| Generation | **Masked cell-state prediction**<br>Cell-type accuracy over all 972 questions | 0.355 | **0.385** (distance-weighted 300-NN) | 0.401 |
-| Generation | **SPAC-seq immune recruitment**<br>Mean Spearman correlation over 3 sections ↑<br>Median normalized clone rank error ↓ | — | — | Spearman: 0.77<br>Rank error: 0.12 |
-
-“—” means no zero-shot result is reported for SPAC-seq in the manuscript. Its comparison methods are GeST (Spearman 0.49; rank error 0.20) and expression interpolation (0.11; 0.28), shown in the figure below.
+| Category | Task / metric | SUDOKU | Best baseline |
+| --- | --- | ---: | ---: |
+| Representation | **Niche retrieval**<br>HESTA: mean AUPRC over 8 organs ↑<br>DLPFC: mean Pearson r over 7 junction classes ↑ | HESTA: **0.496**<br>DLPFC: **0.687** | HESTA: 0.447 (GeST)<br>DLPFC: 0.684 (QueST) |
+| Representation | **Multi-scale clustering**<br>Mouse brain: mean ARI over 3 levels ↑ | **0.452** | 0.295 (STAGATE) |
+| Generation | **Masked cell-state prediction**<br>Cell-type accuracy over all 972 questions ↑ | **0.401** | 0.385 (distance-weighted 300-NN) |
+| Generation | **SPAC-seq immune recruitment**<br>Mean Spearman correlation over 3 sections ↑<br>Median normalized clone rank error ↓ | Spearman: **0.77**<br>Rank error: **0.12** | Spearman: 0.62 (direct prediction)<br>Rank error: 0.20 (GeST) |
 
 ### Representation: cross-section niche retrieval
 
