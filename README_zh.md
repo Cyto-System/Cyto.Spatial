@@ -40,6 +40,10 @@ SUDOKU 是面向细胞分辨率空间转录组的基础模型。表达编码器�
 
 ### 表征任务：跨切片邻域检索
 
+[![HESTA 心脏和 DLPFC 皮层交界检索示例：参考标注、SUDOKU 与 CellPLM 的相似度图和评测指标](docs/assets/niche-retrieval-benchmark.png)](docs/assets/niche-retrieval-benchmark.png)
+
+**跨切片邻域检索示例。**（a）以 HESTA 的一个心脏邻域为查询，在另一张切片中检索心脏区域；精确率–召回率曲线比较检索结果，SUDOKU 与 CellPLM 的 AUPRC 分别为 0.99 和 0.61。（b）以 DLPFC 的 L4/L5 皮层交界为查询，将相似度与基于皮层标签计算的参考匹配分数比较，Pearson r 分别为 0.87 和 0.24。这些是单个案例，不是表中的基准平均值。
+
 HESTA 按器官报告 AUPRC，DLPFC 按皮层交界类型报告 Pearson 相关系数；WM 表示白质。以下两张表的 SUDOKU 为任务微调设置，粗体为每列最佳（含并列）。
 
 **HESTA — AUPRC ↑**
@@ -91,6 +95,10 @@ MERFISH 数据上，分别对脑区、层状带和细胞类型计算 ARI 与 NMI
 
 ### 生成任务：掩码细胞状态补全
 
+[![四种掩码形状在 40% 遮蔽比例及三个难度的脑组织窗口中的示例](docs/assets/masked-generation-benchmark.png)](docs/assets/masked-generation-benchmark.png)
+
+**如何读生成评测图（输入示例，不是预测结果）。** 四列对应 40% 遮蔽比例下的四种掩码形状，三行分别是简单、中等和困难的 500 细胞窗口。灰点为模型可见的细胞，彩点为待补全细胞，颜色表示真实细胞类型；模型不会获得这些真实类型。下表报告的是待补全细胞的预测准确率。
+
 在 31 张切片的 972 道问题上评估，单个窗口含 500 个细胞。指标为掩码细胞的类型准确率，不是基因表达重建精度。以下两张表比较微调后的 SUDOKU 与稿件主表中的 GeST 和空间近邻基线。
 
 **按组织组别**
@@ -122,6 +130,10 @@ MERFISH 数据上，分别对脑区、层状带和细胞类型计算 ARI 与 NMI
 | 多块 | 困难 | 0.199 | 0.246 | 0.252 | **0.278** |
 
 ### 扩展评测：SPAC-seq 免疫募集
+
+[![SPAC-seq 免疫募集对比：相关系数、克隆排名误差及肿瘤克隆周围实测与生成的细胞分布](docs/assets/spacseq-generation-benchmark.png)](docs/assets/spacseq-generation-benchmark.png)
+
+**SPAC-seq 生成结果。**（a）各切片内，预测与实测免疫细胞比例在不同克隆之间的 Spearman 相关系数；每个点代表一张切片。（b）归一化克隆排名误差，越低越好。（c）在一个克隆案例中，围绕克隆的 50 µm 环带内，实测免疫细胞比例为 65%，SUDOKU 生成结果为 63%，GeST 为 10%。空间图对比了相同位置上实测与生成的细胞类型。这是文章中的基准结果，不是当前发布包可运行的流程。
 
 Spearman 相关系数为 3 张切片的平均值。当前仓库不含该评测的推理流程或专用权重。
 
