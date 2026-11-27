@@ -59,19 +59,17 @@ python -m pip install '.[leiden]'
 sudoku-st --help
 ```
 
-The weight repository is listed in the GitHub **About** sidebar. The two inference weight files are:
+The two inference weight files are:
 
 - `tokenizer.safetensors`: the expression encoder, its inference normalization statistics, and the two VQ codebooks.
 - `spatial_model.safetensors`: the spatial backbone, mask embedding, and the two prediction heads.
 
-Either pass `--hf-repo pangjunjie/SUDOKU` to download/cache both files from the Hub (optionally add `--revision COMMIT_SHA`), **or** use `--weights-dir ./weights` for offline inference. A local weights directory must contain both files under the exact names above. The loader verifies file sizes, SHA-256 hashes, and codebook alignment; it does not deserialize Python pickles. CPU is the default; use `--device cuda` with a CUDA-enabled PyTorch installation.
+Use `--weights-dir ./weights` to load local weights. A local weights directory must contain both files under the exact names above. The loader verifies file sizes, SHA-256 hashes, and codebook alignment; it does not deserialize Python pickles. CPU is the default; use `--device cuda` with a CUDA-enabled PyTorch installation.
 
 ```python
 from sudoku_st import load_model
 
-model = load_model(hf_repo="pangjunjie/SUDOKU", device="cpu")
-# Offline alternative:
-# model = load_model(weights_dir="./weights", device="cpu")
+model = load_model(weights_dir="./weights", device="cpu")
 ```
 
 SUDOKU uses a custom architecture; load it with `sudoku_st.load_model`, not `AutoModel`.
@@ -100,9 +98,9 @@ Run each level on the same section with its own output. The presets match the ma
 | `cell-type` | 50 µm | Contextual center-cell state |
 
 ```bash
-sudoku-st cluster --hf-repo pangjunjie/SUDOKU --input mouse_brain.h5ad --species mouse --level region --n-clusters 12 --out region.csv
-sudoku-st cluster --hf-repo pangjunjie/SUDOKU --input mouse_brain.h5ad --species mouse --level band --n-clusters 7 --out band.csv
-sudoku-st cluster --hf-repo pangjunjie/SUDOKU --input mouse_brain.h5ad --species mouse --level cell-type --n-clusters 32 --out cell_type.csv
+sudoku-st cluster --weights-dir ./weights --input mouse_brain.h5ad --species mouse --level region --n-clusters 12 --out region.csv
+sudoku-st cluster --weights-dir ./weights --input mouse_brain.h5ad --species mouse --level band --n-clusters 7 --out band.csv
+sudoku-st cluster --weights-dir ./weights --input mouse_brain.h5ad --species mouse --level cell-type --n-clusters 32 --out cell_type.csv
 ```
 
 The cluster counts above are examples; use values appropriate to the section. With Leiden, `--n-clusters` searches resolution on all cells and returns the closest number found; without it, the command uses `--resolution` directly. The default is Leiden on a 15-nearest-neighbor graph of the embeddings. `--method kmeans --n-clusters K` is a lightweight alternative, **not** the paper's clustering method. Optional `--label-key region_label --min-class-cells 20 --min-class-fraction 0.001` reports ARI/NMI for eligible labeled cells. Labels never enter the model or resolution search. The manuscript used a class-count-matching search on the labeled subset and median aggregation over six sections; this standalone command is not a replication of that evaluator.
@@ -112,7 +110,7 @@ The cluster counts above are examples; use values appropriate to the section. Wi
 Supply a window with raw counts for visible cells and `.obs['is_target']` true for cells to infer (or use `--mask-key`). Both visible and target cells need coordinates. Target expression rows may be all zeros: only visible rows are passed to the encoder. For a cropped window, replace `12.5` below with the measured whole-section pitch in micrometers.
 
 ```bash
-sudoku-st generate --hf-repo pangjunjie/SUDOKU --input masked_window.h5ad --species human --pitch-um 12.5 --out generated_codes.csv
+sudoku-st generate --weights-dir ./weights --input masked_window.h5ad --species human --pitch-um 12.5 --out generated_codes.csv
 ```
 
 This decodes with 32 scheduled steps and temperature zero. The output contains target cell IDs, two predicted code indices, and their joint confidence at the commit step. It does **not** predict new cell coordinates or return gene-count matrices. Use at most 1,000 cells per window by default.
@@ -120,9 +118,9 @@ This decodes with 32 scheduled steps and temperature zero. The output contains t
 For **cell-type readout**, supply a CSV with `code0,code1,label` through `--code-labels`. Construct it from annotated, independent reference sections from the same tissue group, not from the evaluation section. The `code-map` command counts labels for each code pair and picks the majority label (ties break alphabetically); it does not update the model. The reference label CSV has `cell_id,label` columns.
 
 ```bash
-sudoku-st embed --hf-repo pangjunjie/SUDOKU --input reference_section.h5ad --species human --out reference.npz
+sudoku-st embed --weights-dir ./weights --input reference_section.h5ad --species human --out reference.npz
 sudoku-st code-map --embeddings reference.npz --reference-labels reference_labels.csv --out code_labels.csv
-sudoku-st generate --hf-repo pangjunjie/SUDOKU --input masked_window.h5ad --species human --code-labels code_labels.csv --label-key cell_type --out generated_types.csv
+sudoku-st generate --weights-dir ./weights --input masked_window.h5ad --species human --code-labels code_labels.csv --label-key cell_type --out generated_types.csv
 ```
 
 With `--label-key`, truth labels are read only for scoring after inference. The accuracy denominator is all annotated target cells; unmapped code pairs count as incorrect for those cells. `mapped_fraction` is reported separately. For type predictions without evaluation, omit `--label-key`.
@@ -132,8 +130,8 @@ With `--label-key`, truth labels are read only for scoring after inference. The 
 `embed` exports an NPZ archive with `ids`, `cell` (center-cell representations), `niche` (pooled representations), `latent` (pre-quantization expression latents), `codes`, and neighborhood metadata. The default neighborhood cap is 1,000 cells including the center. Nearest cells are retained when clipped and the command reports how many neighborhoods were clipped. Reduce `--neighborhood-batch` to lower attention memory usage.
 
 ```bash
-sudoku-st embed --hf-repo pangjunjie/SUDOKU --input query_section.h5ad --species human --radius-um 150 --out query.npz
-sudoku-st embed --hf-repo pangjunjie/SUDOKU --input target_section.h5ad --species human --radius-um 150 --out candidates.npz
+sudoku-st embed --weights-dir ./weights --input query_section.h5ad --species human --radius-um 150 --out query.npz
+sudoku-st embed --weights-dir ./weights --input target_section.h5ad --species human --radius-um 150 --out candidates.npz
 sudoku-st retrieve --query-embeddings query.npz --query-cells query_cells.csv --candidate-embeddings candidates.npz --out retrieval.csv
 ```
 
