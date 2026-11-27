@@ -59,19 +59,17 @@ python -m pip install '.[leiden]'
 sudoku-st --help
 ```
 
-权重仓库入口在 GitHub 页面右侧的 **About**。
+推理需要以下两个权重文件。
 
 - `tokenizer.safetensors`：表达编码器、推理用归一化统计量和两级码本。
 - `spatial_model.safetensors`：空间主干、掩码嵌入和两级预测头。
 
-指定 `--hf-repo pangjunjie/SUDOKU` 下载和缓存权重（可用 `--revision COMMIT_SHA` 固定版本），或用 `--weights-dir ./weights` 离线加载；二选一。离线目录须放入上述两个同名文件。加载时检查文件大小、SHA-256 和码本一致性，不反序列化 Python pickle。默认使用 CPU；安装支持 CUDA 的 PyTorch 后可用 `--device cuda`。
+使用 `--weights-dir ./weights` 加载本地权重。离线目录须放入上述两个同名文件。加载时检查文件大小、SHA-256 和码本一致性，不反序列化 Python pickle。默认使用 CPU；安装支持 CUDA 的 PyTorch 后可用 `--device cuda`。
 
 ```python
 from sudoku_st import load_model
 
-model = load_model(hf_repo="pangjunjie/SUDOKU", device="cpu")
-# Offline alternative:
-# model = load_model(weights_dir="./weights", device="cpu")
+model = load_model(weights_dir="./weights", device="cpu")
 ```
 
 SUDOKU 使用自定义架构，请用 `sudoku_st.load_model`，不要用 `AutoModel`。
@@ -98,9 +96,9 @@ SUDOKU 使用自定义架构，请用 `sudoku_st.load_model`，不要用 `AutoMo
 | `cell-type` | 50 µm | 带邻域上下文的中心细胞表征 |
 
 ```bash
-sudoku-st cluster --hf-repo pangjunjie/SUDOKU --input mouse_brain.h5ad --species mouse --level region --n-clusters 12 --out region.csv
-sudoku-st cluster --hf-repo pangjunjie/SUDOKU --input mouse_brain.h5ad --species mouse --level band --n-clusters 7 --out band.csv
-sudoku-st cluster --hf-repo pangjunjie/SUDOKU --input mouse_brain.h5ad --species mouse --level cell-type --n-clusters 32 --out cell_type.csv
+sudoku-st cluster --weights-dir ./weights --input mouse_brain.h5ad --species mouse --level region --n-clusters 12 --out region.csv
+sudoku-st cluster --weights-dir ./weights --input mouse_brain.h5ad --species mouse --level band --n-clusters 7 --out band.csv
+sudoku-st cluster --weights-dir ./weights --input mouse_brain.h5ad --species mouse --level cell-type --n-clusters 32 --out cell_type.csv
 ```
 
 簇数是示例，请按切片实际情况设置。默认对表征建立 15 近邻图后运行 Leiden。指定 `--n-clusters` 会在所有细胞上搜索最接近目标簇数的分辨率；不指定时使用 `--resolution`。可选 `--method kmeans --n-clusters K` 是轻量替代，不是稿件中的方法。输出是**簇编号**，并不会自动为簇命名。提供 `--label-key region_label --min-class-cells 20 --min-class-fraction 0.001` 可对合格标注细胞计算 ARI/NMI，标签不参与模型推理或分辨率搜索。此入口不同于稿件在标注子集上匹配类别数、再跨 6 张切片取中位数的评测流程。
@@ -110,7 +108,7 @@ sudoku-st cluster --hf-repo pangjunjie/SUDOKU --input mouse_brain.h5ad --species
 在输入窗口的 `.obs['is_target']` 中把待预测细胞标为 `true`（或用 `--mask-key` 指定其他列）。可见和目标细胞均须有坐标；只有可见细胞的原始 counts 会送入表达编码器，目标细胞的表达行可以全零。下例的 `12.5` 应替换为整张切片测量得到的间距（微米）。
 
 ```bash
-sudoku-st generate --hf-repo pangjunjie/SUDOKU --input masked_window.h5ad --species human --pitch-um 12.5 --out generated_codes.csv
+sudoku-st generate --weights-dir ./weights --input masked_window.h5ad --species human --pitch-um 12.5 --out generated_codes.csv
 ```
 
 默认使用 32 步、零温度解码，窗口最多 1,000 个细胞。输出包括目标细胞 ID、两级预测编码和提交预测时的联合置信度；**不会生成新坐标或基因计数矩阵**。
@@ -118,9 +116,9 @@ sudoku-st generate --hf-repo pangjunjie/SUDOKU --input masked_window.h5ad --spec
 如需输出**细胞类型**，用 `--code-labels` 传入包含 `code0,code1,label` 的映射表。用来自相同组织组别且带标注的独立参考切片构建映射，不要使用被评测切片。参考标注 CSV 包含 `cell_id,label`；`code-map` 为每个编码组合选取出现次数最多的标签（并列时按字母顺序），不更新模型。
 
 ```bash
-sudoku-st embed --hf-repo pangjunjie/SUDOKU --input reference_section.h5ad --species human --out reference.npz
+sudoku-st embed --weights-dir ./weights --input reference_section.h5ad --species human --out reference.npz
 sudoku-st code-map --embeddings reference.npz --reference-labels reference_labels.csv --out code_labels.csv
-sudoku-st generate --hf-repo pangjunjie/SUDOKU --input masked_window.h5ad --species human --code-labels code_labels.csv --label-key cell_type --out generated_types.csv
+sudoku-st generate --weights-dir ./weights --input masked_window.h5ad --species human --code-labels code_labels.csv --label-key cell_type --out generated_types.csv
 ```
 
 `--label-key` 只在推理结束后读取真值以评分；准确率分母包含所有有标注的目标细胞，无映射的编码视为错误，并单独报告 `mapped_fraction`。只预测不评分时省略 `--label-key`。
@@ -130,8 +128,8 @@ sudoku-st generate --hf-repo pangjunjie/SUDOKU --input masked_window.h5ad --spec
 `embed` 导出的 NPZ 包含细胞 ID `ids`、中心细胞表征 `cell`、池化邻域表征 `niche`、量化前表达向量 `latent`、离散编码 `codes` 和邻域元数据。默认每个邻域最多 1,000 个细胞（含中心细胞），超出时保留最近的细胞并报告发生截断的邻域数。可降低 `--neighborhood-batch` 以节省注意力计算内存。
 
 ```bash
-sudoku-st embed --hf-repo pangjunjie/SUDOKU --input query_section.h5ad --species human --radius-um 150 --out query.npz
-sudoku-st embed --hf-repo pangjunjie/SUDOKU --input target_section.h5ad --species human --radius-um 150 --out candidates.npz
+sudoku-st embed --weights-dir ./weights --input query_section.h5ad --species human --radius-um 150 --out query.npz
+sudoku-st embed --weights-dir ./weights --input target_section.h5ad --species human --radius-um 150 --out candidates.npz
 sudoku-st retrieve --query-embeddings query.npz --query-cells query_cells.csv --candidate-embeddings candidates.npz --out retrieval.csv
 ```
 
