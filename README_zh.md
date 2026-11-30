@@ -2,6 +2,8 @@
 
 <h1 align="center">Cyto.Spatial (SUDOKU)</h1>
 
+<p align="center"><a href="https://arxiv.org/abs/2611.37044">arXiv 论文</a></p>
+
 <p align="center">基于空间转录组的组织表征与掩码细胞状态预测</p>
 
 <p align="center">
