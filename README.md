@@ -8,6 +8,7 @@
   <img src="docs/assets/readme-badges.svg" alt="Python 3.10+, inference and evaluation, human and mouse">
 </p>
 
+
 ## Overview
 
 Cyto.Spatial (SUDOKU) uses gene counts and spatial coordinates to describe how cells are organized in human and mouse tissue. With all cells visible, it produces cell and neighborhood embeddings for clustering and cross-section retrieval. When some cells are masked, it predicts their states at **known locations** from nearby visible cells.
