@@ -2,6 +2,8 @@
 
 <h1 align="center">Cyto.Spatial (SUDOKU)</h1>
 
+<p align="center"><a href="https://arxiv.org/abs/2611.37044">Paper on arXiv</a></p>
+
 <p align="center">Tissue organization and masked cell-state prediction from spatial transcriptomics</p>
 
 <p align="center">
